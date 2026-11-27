@@ -5,8 +5,7 @@ import "./App.css";
 
 import Login from "./Auth";
 
-const API = "http://localhost:8000/api/notifications";
-
+const API = `${import.meta.env.VITE_API_URL}/api/notifications`;
 const CHANNELS = ["whatsapp", "email", "web_push"];
 
 const CHANNEL_LABELS = {
@@ -767,7 +766,7 @@ function App() {
             const token = localStorage.getItem("starclinch_token");
 
             try {
-              await fetch("http://127.0.0.1:8000/api/auth/logout/", {
+              await fetch("https://starclinch-notification-system.onrender.com/api/auth/logout/", {
                 method: "POST",
                 headers: {
                   Authorization: `Token ${token}`,
