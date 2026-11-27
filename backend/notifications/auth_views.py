@@ -1,5 +1,9 @@
 
+import os
+import secrets
+
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.models import User
 from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.authentication import TokenAuthentication
@@ -33,7 +37,7 @@ class LoginAPIView(APIView):
                 status=status.HTTP_401_UNAUTHORIZED
             )
 
-        # Django Login signal triggers Login notifications.
+        # Triggers Django's Login notification signal.
         login(request, user)
 
         token, created = Token.objects.get_or_create(user=user)
@@ -52,7 +56,7 @@ class LogoutAPIView(APIView):
     def post(self, request):
         user = request.user
 
-        # Django Logout signal triggers Logout notifications.
+        # Triggers Django's Logout notification signal.
         logout(request)
 
         # Delete the user's API token.
@@ -61,4 +65,50 @@ class LogoutAPIView(APIView):
         return Response(
             {"detail": "Logged out successfully."},
             status=status.HTTP_200_OK
+        )
+
+
+class CreateAdminAPIView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        expected_secret = os.environ.get("BOOTSTRAP_SECRET", "")
+        received_secret = request.headers.get(
+            "X-Bootstrap-Secret", ""
+        )
+
+        if not expected_secret or not secrets.compare_digest(
+            received_secret, expected_secret
+        ):
+            return Response(
+                {"detail": "Unauthorized"},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+        username = request.data.get("username", "").strip()
+        email = request.data.get("email", "").strip()
+        password = request.data.get("password", "")
+
+        if not username or not password:
+            return Response(
+                {"detail": "Username and password are required."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if User.objects.filter(username=username).exists():
+            return Response(
+                {"detail": "Username already exists."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        user = User.objects.create_superuser(
+            username=username,
+            email=email,
+            password=password
+        )
+
+        return Response(
+            {"detail": f"Superuser '{user.username}' created."},
+            status=status.HTTP_201_CREATED
         )
