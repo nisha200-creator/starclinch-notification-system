@@ -276,22 +276,31 @@ class NotificationTemplateViewSet(viewsets.ModelViewSet):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            private_key_path = getattr(
+            private_key = getattr(
                 settings,
                 "VAPID_PRIVATE_KEY",
                 ""
             )
 
-            if not (
-                getattr(settings, "VAPID_PUBLIC_KEY", "")
-                and getattr(settings, "VAPID_EMAIL", "")
-                and private_key_path
-                and os.path.exists(private_key_path)
-            ):
+            missing = []
+
+            if not settings.VAPID_PUBLIC_KEY:
+                missing.append("VAPID_PUBLIC_KEY")
+
+            if not settings.VAPID_PRIVATE_KEY:
+                missing.append("VAPID_PRIVATE_KEY")
+
+            if not settings.VAPID_EMAIL:
+                missing.append("VAPID_EMAIL")
+
+            if missing:
                 return Response(
-                    {"detail": "Web Push is not configured correctly."},
+                    {
+                        "detail": "Web Push configuration is incomplete.",
+                        "missing": missing,
+                    },
                     status=status.HTTP_400_BAD_REQUEST
-                )
+                )            
 
             sent_count = 0
             failed_count = 0
