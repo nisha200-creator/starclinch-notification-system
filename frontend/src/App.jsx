@@ -414,75 +414,98 @@ function App() {
     );
   }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
   async function subscribeWebPush() {
     try {
       setError("");
       setSuccess("");
 
       if (!("serviceWorker" in navigator)) {
-        throw new Error(
-          "Service workers are not supported in this browser."
-        );
+        throw new Error("Service workers are not supported.");
       }
 
       if (!("PushManager" in window)) {
-        throw new Error(
-          "Browser push notifications are not supported."
-        );
+        throw new Error("Browser push notifications are not supported.");
       }
 
       if (!("Notification" in window)) {
-        throw new Error(
-          "This browser does not support notifications."
-        );
+        throw new Error("Notifications are not supported.");
       }
 
       const permission = await Notification.requestPermission();
 
       if (permission !== "granted") {
-        throw new Error(
-          "Notification permission was not granted. Allow notifications for localhost:5173 in Chrome site settings."
-        );
+        throw new Error("Please allow browser notifications.");
       }
 
-      // Register the service worker served from frontend/public/sw.js.
       const registration = await navigator.serviceWorker.register("/sw.js");
       await navigator.serviceWorker.ready;
 
-      // Get the VAPID public key from Django.
+      // Get the current public key from Django.
       const keyData = await request(`${API}/vapid-public-key/`);
       const publicKey = keyData?.publicKey;
 
       if (!publicKey) {
-        throw new Error(
-          "Django did not return a VAPID public key. Check the VAPID public key setting."
-        );
+        throw new Error("Django did not return the VAPID public key.");
       }
 
-      // Reuse an existing subscription or create a new one.
-      let subscription =
+      // Remove the old browser subscription.
+      const oldSubscription =
         await registration.pushManager.getSubscription();
 
-      if (!subscription) {
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(publicKey),
-        });
+      if (oldSubscription) {
+        await oldSubscription.unsubscribe();
       }
 
-      // Save this browser's subscription in Django.
+      // Create a new subscription with the current VAPID public key.
+      const subscription =
+        await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey:
+            urlBase64ToUint8Array(publicKey),
+        });
+
+      // Save the new subscription in Django.
       await request(`${API}/push-subscription/`, {
         method: "POST",
         body: JSON.stringify(subscription.toJSON()),
       });
 
       showSuccess(
-        "Browser notifications enabled and subscription saved successfully."
+        "Browser notifications enabled with a fresh subscription."
       );
     } catch (err) {
       setError(`Could not enable browser notifications: ${err.message}`);
     }
   }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   const filteredTriggers = triggers.filter((trigger) =>
     `${trigger.name} ${trigger.description || ""}`
