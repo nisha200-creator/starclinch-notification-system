@@ -1,18 +1,17 @@
 
-
-
 from django.contrib import admin
+
 from .models import (
     NotificationTrigger,
     NotificationTemplate,
     NotificationLog,
+    UserProfile,
+    PushSubscription,
 )
 
 
-
-from .models import UserProfile
-
 admin.site.register(UserProfile)
+
 
 @admin.register(NotificationTrigger)
 class NotificationTriggerAdmin(admin.ModelAdmin):
@@ -43,6 +42,12 @@ class NotificationLogAdmin(admin.ModelAdmin):
     list_filter = ("channel", "status")
 
 
-from .models import PushSubscription
+@admin.register(PushSubscription)
+class PushSubscriptionAdmin(admin.ModelAdmin):
+    list_display = ("id", "endpoint_preview", "created_at")
+    search_fields = ("endpoint",)
+    readonly_fields = ("endpoint", "p256dh", "auth", "created_at")
 
-admin.site.register(PushSubscription)
+    @admin.display(description="Endpoint")
+    def endpoint_preview(self, obj):
+        return obj.endpoint[:80] + "..."
