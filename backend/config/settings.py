@@ -189,9 +189,9 @@ RESEND_FROM_EMAIL = config(
 
 
 # Web Push Config
-VAPID_PUBLIC_KEY = config("VAPID_PUBLIC_KEY", default="")
-VAPID_PRIVATE_KEY_PATH = str(BASE_DIR / "vapid_private.pem")
-VAPID_EMAIL = config("VAPID_EMAIL", default="")
+VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "")
+VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "")
+VAPID_EMAIL = os.environ.get("VAPID_EMAIL", "")
 
 
 STATIC_URL = "static/"

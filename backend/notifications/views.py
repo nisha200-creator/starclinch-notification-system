@@ -278,7 +278,7 @@ class NotificationTemplateViewSet(viewsets.ModelViewSet):
 
             private_key_path = getattr(
                 settings,
-                "VAPID_PRIVATE_KEY_PATH",
+                "VAPID_PRIVATE_KEY",
                 ""
             )
 
@@ -323,7 +323,7 @@ class NotificationTemplateViewSet(viewsets.ModelViewSet):
                     webpush(
                         subscription_info=subscription_info,
                         data=payload,
-                        vapid_private_key=private_key_path,
+                        vapid_private_key=private_key,
                         vapid_claims={
                             "sub": settings.VAPID_EMAIL
                         },
@@ -420,17 +420,16 @@ class NotificationSettingsView(APIView):
             and getattr(settings, "RESEND_FROM_EMAIL", "")
         )
 
-        private_key_path = getattr(
+        private_key = getattr(
             settings,
-            "VAPID_PRIVATE_KEY_PATH",
+            "VAPID_PRIVATE_KEY",
             ""
         )
 
         web_push_configured = bool(
             getattr(settings, "VAPID_PUBLIC_KEY", "")
             and getattr(settings, "VAPID_EMAIL", "")
-            and private_key_path
-            and os.path.exists(private_key_path)
+            and private_key
         )
 
         return Response({
