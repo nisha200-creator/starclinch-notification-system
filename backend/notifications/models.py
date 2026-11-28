@@ -1,4 +1,3 @@
-from django.contrib import admin
 from django.db import models
 from django.contrib.auth.models import User
 
@@ -125,6 +124,3 @@ class UserProfile(models.Model):
 
 
 
-from .models import PushSubscription
-
-admin.site.register(PushSubscription)

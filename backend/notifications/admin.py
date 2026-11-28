@@ -41,3 +41,8 @@ class NotificationLogAdmin(admin.ModelAdmin):
         "created_at",
     )
     list_filter = ("channel", "status")
+
+
+from .models import PushSubscription
+
+admin.site.register(PushSubscription)
