@@ -218,9 +218,9 @@ def send_event_web_push(user, template, message):
         log.save()
         return
 
-    private_key_path = getattr(
+    private_key = getattr(
         settings,
-        "VAPID_PRIVATE_KEY_PATH",
+        "VAPID_PRIVATE_KEY",
         "",
     )
 
@@ -268,7 +268,7 @@ def send_event_web_push(user, template, message):
             webpush(
                 subscription_info=subscription_info,
                 data=payload,
-                vapid_private_key=private_key_path,
+                vapid_private_key=private_key,
                 vapid_claims={
                     "sub": vapid_email,
                 },
